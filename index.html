@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>누르 온라인 — 마스지드 알하람</title>
+<title>누르 온라인 — 마스지드 알하람 (캐릭터 디자인 개선판)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@500;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Sans+SC:wght@400;500&family=Noto+Sans+Myanmar:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -870,6 +870,9 @@ function faceF(hy,z0,skin){return[[PG2.eye,[-.29,hy+.1,z0],0,[1.15,.8,.5],0xf4f1
 const TOR_S=[1.1,1,.74],RIDA_BARE=(x,y)=>y>11.75+(x+2.95)*.62;
 const HEAD_Y=16.95,SH_Y=13.85,SH_X=2.62;
 const G_MAN_CLOTH=foldTint(merged([[PG2.izarL,[0,0,0],0,[1.02,1,.8],0xffffff],[cutGeo(merged([[PG2.torsoL,[0,0,0],0,TOR_S,0xffffff]]),(x,y)=>!RIDA_BARE(x,y)),[0,0,0],0,0,0xffffff]]),.1,2);
+// 일반 방문객용 토브: 하체와 상체를 연결한 긴 소매 전신 의상 + 쿠피 모자
+const G_MAN_THOBE=foldTint(merged([[PG2.thobe,[0,0,0],0,[1.02,1,.8],0xffffff],[PG2.torsoL,[0,0,0],0,TOR_S,0xffffff]]),.08,8);
+const G_KUFI=merged([[PG2.kufi,[0,HEAD_Y+.32,-.05],[-.2,0,0],[1,1,1.05],0xffffff]]);
 const G_MAN_SKIN=merged([...faceM(HEAD_Y-.1,0xffffff,0x262220).filter(p=>p[0]!==PG2.eye&&p[0]!==PG2.lid),[PG.neck,[0,15.3,.05],0,0,0xffffff],[PG2.headL,[0,HEAD_Y-.1,0],0,[.93,1.12,1.0],0xffffff],[PG2.torsoL,[0,0,0],0,[TOR_S[0]*.985,1,TOR_S[2]*.97],0xffffff],[PG.foot,[-1.1,.4,.7],0,[1,.6,1.8],0xffffff],[PG.foot,[1.1,.4,.7],0,[1,.6,1.8],0xffffff]]);
 const G_HAIR=merged([[PG.hair,[0,HEAD_Y+.12,-.08],[-.25,0,0],[1.02,1.05,1.06],0xffffff]]);
 const G_WOM_CLOTH=merged([[PG.abaya,[0,0,0],0,[1,1,.84],0xffffff],[PG.drape,[0,0,0],0,[1,1,.9],0xffffff],[PG.hood,[0,HEAD_Y,0],0,[1,1.14,1.05],0xffffff]]);
@@ -878,19 +881,24 @@ const G_ARM=merged([[PG.arm,[0,0,0],0,0,0xffffff],[PG.hand,[0,-7,0],0,0,0xffffff
 const SKIN=[0xe9c4a2,0xd4a27c,0xb98058,0x9a6545,0x6f4630],HAIR=[0x1e1a17,0x2b2420,0x3a332e,0x8c8780,0x1e1a17];
 const CM=new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true});
 // 군중 (인스턴싱)
-const NPC=[];{const n=MOBILE?190:430;for(let i=0;i<n;i++){const f=rnd01()<.4,off=6+Math.pow(rnd01(),1.6)*330;NPC.push({f,a:rnd01()*6.283,off,v:8+rnd01()*4,ph:rnd01()*6,s:(f?.92:.97)+rnd01()*.1,cloth:f?[0xf4f2ec,0x1d1d21,0xefece4,0x2a2a2f,0xf7f5f0][i%5]:[0xffffff,0xf6f4ee,0xfbfaf6][i%3],skin:SKIN[(rnd01()*5)|0],hair:HAIR[(rnd01()*5)|0]})}}
-const MEN=NPC.filter(n=>!n.f),WOM=NPC.filter(n=>n.f);
+const NPC=[];{const n=MOBILE?190:430;for(let i=0;i<n;i++){const f=rnd01()<.4,off=6+Math.pow(rnd01(),1.6)*330;NPC.push({f,outfit:!f&&rnd01()<.66?'thobe':'ihram',a:rnd01()*6.283,off,v:8+rnd01()*4,ph:rnd01()*6,s:(f?.92:.97)+rnd01()*.1,cloth:f?[0xf4f2ec,0x1d1d21,0xefece4,0x2a2a2f,0xf7f5f0][i%5]:[0xffffff,0xf6f4ee,0xfbfaf6][i%3],skin:SKIN[(rnd01()*5)|0],hair:HAIR[(rnd01()*5)|0]})}}
+const MEN=NPC.filter(n=>!n.f),MEN_THOBE=MEN.filter(n=>n.outfit==='thobe'),MEN_IHRAM=MEN.filter(n=>n.outfit==='ihram'),WOM=NPC.filter(n=>n.f);
 const mkIM=(g,list,colKey,mult,par)=>{const im=new THREE.InstancedMesh(g,CM,Math.max(1,list.length*(mult||1)));im.count=list.length*(mult||1);im.castShadow=true;im.frustumCulled=false;for(let i=0;i<im.count;i++)im.setColorAt(i,_col.set(list[(i/(mult||1))|0][colKey]));(par||scene).add(im);return im};
-const IM={mc:mkIM(G_MAN_CLOTH,MEN,'cloth'),ms:mkIM(G_MAN_SKIN,MEN,'skin'),mh:mkIM(G_HAIR,MEN,'hair'),ma:mkIM(G_ARM,MEN,'skin'),ml:mkIM(G_SLEEVE,MEN,'cloth'),wc:mkIM(G_WOM_CLOTH,WOM,'cloth'),wf:mkIM(G_FACE,WOM,'skin'),wa:mkIM(G_SLEEVE,WOM,'cloth',2),...makeEyeSet(MEN,scene,false),...makeEyeSet(WOM,scene,true)};
+const IM={
+ mc:mkIM(G_MAN_CLOTH,MEN_IHRAM,'cloth'),ms:mkIM(G_MAN_SKIN,MEN_IHRAM,'skin'),mh:mkIM(G_HAIR,MEN_IHRAM,'hair'),ma:mkIM(G_ARM,MEN_IHRAM,'skin'),ml:mkIM(G_SLEEVE,MEN_IHRAM,'cloth'),
+ tc:mkIM(G_MAN_THOBE,MEN_THOBE,'cloth'),ts:mkIM(G_MAN_SKIN,MEN_THOBE,'skin'),th:mkIM(G_HAIR,MEN_THOBE,'hair'),tk:mkIM(G_KUFI,MEN_THOBE,'cloth'),ta:mkIM(G_ARM,MEN_THOBE,'skin',2),tl:mkIM(G_SLEEVE,MEN_THOBE,'cloth',2),
+ wc:mkIM(G_WOM_CLOTH,WOM,'cloth'),wf:mkIM(G_FACE,WOM,'skin'),wa:mkIM(G_SLEEVE,WOM,'cloth',2),
+ ...makeEyeSet(MEN,scene,false),...makeEyeSet(WOM,scene,true)};
 const _d=new THREE.Object3D();_d.rotation.order='YXZ';
-function writeNPC(I,f,k,x,z,yaw,ph,s,bob){_d.position.set(x,Math.abs(Math.sin(ph))*bob,z);_d.rotation.set(0,yaw,Math.sin(ph)*.03);_d.scale.setScalar(s);_d.updateMatrix();
- if(f){if(I.weW)I.weW.setMatrixAt(k,_d.matrix);if(I.weI)I.weI.setMatrixAt(k,_d.matrix);if(I.weB)I.weB.setMatrixAt(k,_d.matrix)}else{if(I.meW)I.meW.setMatrixAt(k,_d.matrix);if(I.meI)I.meI.setMatrixAt(k,_d.matrix);if(I.meB)I.meB.setMatrixAt(k,_d.matrix)}
- if(f){I.wc.setMatrixAt(k,_d.matrix);I.wf.setMatrixAt(k,_d.matrix)}else{I.mc.setMatrixAt(k,_d.matrix);I.ms.setMatrixAt(k,_d.matrix);I.mh.setMatrixAt(k,_d.matrix)}
- const cy=Math.cos(yaw),sy=Math.sin(yaw);for(let j=0;j<2;j++){const sx=(j?-1:1)*SH_X*s;_d.position.set(x+sx*cy,SH_Y*s,z-sx*sy);_d.rotation.set((j?-1:1)*Math.sin(ph)*.4,yaw,(j?-1:1)*.07);_d.updateMatrix();if(f)I.wa.setMatrixAt(k*2+j,_d.matrix);else(j?I.ma:I.ml).setMatrixAt(k,_d.matrix)}}
+function writeNPC(I,f,k,x,z,yaw,ph,s,bob,thobe,eyeK){_d.position.set(x,Math.abs(Math.sin(ph))*bob,z);_d.rotation.set(0,yaw,Math.sin(ph)*.03);_d.scale.setScalar(s);_d.updateMatrix();
+ const ek=f?k:(eyeK==null?k:eyeK);if(f){if(I.weW)I.weW.setMatrixAt(ek,_d.matrix);if(I.weI)I.weI.setMatrixAt(ek,_d.matrix);if(I.weB)I.weB.setMatrixAt(ek,_d.matrix)}else{if(I.meW)I.meW.setMatrixAt(ek,_d.matrix);if(I.meI)I.meI.setMatrixAt(ek,_d.matrix);if(I.meB)I.meB.setMatrixAt(ek,_d.matrix)}
+ if(f){I.wc.setMatrixAt(k,_d.matrix);I.wf.setMatrixAt(k,_d.matrix)}else if(thobe){I.tc.setMatrixAt(k,_d.matrix);I.ts.setMatrixAt(k,_d.matrix);I.th.setMatrixAt(k,_d.matrix);I.tk.setMatrixAt(k,_d.matrix)}else{I.mc.setMatrixAt(k,_d.matrix);I.ms.setMatrixAt(k,_d.matrix);I.mh.setMatrixAt(k,_d.matrix)}
+ const cy=Math.cos(yaw),sy=Math.sin(yaw);for(let j=0;j<2;j++){const sx=(j?-1:1)*SH_X*s;_d.position.set(x+sx*cy,SH_Y*s,z-sx*sy);_d.rotation.set((j?-1:1)*Math.sin(ph)*.4,yaw,(j?-1:1)*.07);_d.updateMatrix();
+ if(f)I.wa.setMatrixAt(k*2+j,_d.matrix);else if(thobe){I.ta.setMatrixAt(k*2+j,_d.matrix);I.tl.setMatrixAt(k*2+j,_d.matrix)}else(j?I.ma:I.ml).setMatrixAt(k,_d.matrix)}}
 const laneR=(a,u)=>{const e=extAt(a);return e+u*(TRACK-16-e)};
-function crowdStep(dt,t){let mi=0,wi=0;for(const n of NPC){const u=(n.off-6)/330;n.a-=n.v/laneR(n.a,u)*dt;const r=laneR(n.a,u),x=CX+Math.cos(n.a)*r,z=CY+Math.sin(n.a)*r,ph=t/260*n.v/10+n.ph,yaw=Math.atan2(Math.sin(n.a),-Math.cos(n.a));
-  writeNPC(IM,n.f,n.f?wi:mi,x,z,yaw,ph,n.s,.22);if(n.f)wi++;else mi++}
- for(const k in IM)IM[k].instanceMatrix.needsUpdate=true}
+function crowdStep(dt,t){let mi=0,ti=0,wi=0,ei=0;for(const n of NPC){const u=(n.off-6)/330;n.a-=n.v/laneR(n.a,u)*dt;const r=laneR(n.a,u),x=CX+Math.cos(n.a)*r,z=CY+Math.sin(n.a)*r,ph=t/260*n.v/10+n.ph,yaw=Math.atan2(Math.sin(n.a),-Math.cos(n.a));
+  if(n.f){writeNPC(IM,true,wi,x,z,yaw,ph,n.s,.22,false,wi);wi++}else if(n.outfit==='thobe'){writeNPC(IM,false,ti,x,z,yaw,ph,n.s,.22,true,ei);ti++;ei++}else{writeNPC(IM,false,mi,x,z,yaw,ph,n.s,.22,false,ei);mi++;ei++}}
+ for(const k in IM)if(IM[k]&&IM[k].instanceMatrix)IM[k].instanceMatrix.needsUpdate=true}
 // 주인공
 function makeHero(fem,skin,hair,mode){mode=mode||'ihram';const CL=mode==='plain'?0xf1efe8:fem?0xf4f2ec:0xffffff,g=new THREE.Group();
  const M=new THREE.MeshPhongMaterial({vertexColors:true,shininess:8,specular:0x161616});
