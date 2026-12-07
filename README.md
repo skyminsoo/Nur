@@ -62,3 +62,7 @@ v11: 입장 전 우두 · 메디나 평상복 · 타와프 후 양어깨 덮음 
 ## v15
 - 입장 전 복장 고르기 항상 표시(우두 건너뛰어도): 이흐람 입기 / 평상복
 - 얼굴: 눈(흰자·눈동자·눈꺼풀)·눈썹·입술 — 주인공과 군중 모두
+
+
+## Personal visual refinement build
+This personal copy adds low-poly facial details (eyes, irises, brows) to crowd avatars and subtly refines head and garment proportions. Original gameplay and server logic are retained.
