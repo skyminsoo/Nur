@@ -1,0 +1,6 @@
+Noor Online - zone voice guide (narr/<lang>_<zone>.mp3)
+Generated offline with sherpa-onnx (Apache-2.0).
+- ko / en / ar : Supertonic 3 (Supertone Inc.), voice #8 (male). Model license: OpenRAIL-M.
+- zh           : Kokoro multi-lang v1.1, speaker #68 (male). Model license: Apache-2.0.
+- my (Myanmar) : no offline model available -> the game plays the English file.
+Text = guidance only (no Quran recitation). To replace a voice, keep the same file names.
