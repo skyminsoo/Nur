@@ -1,0 +1,28 @@
+Noor Online — prayer recitation audio (dua/)
+
+Source: OpenDua — https://opendua.org  (audio release v0.0.3, 2026-11-21, Hisn al-Muslim)
+Attribution: Recitation by Muhammad Jumah for OpenDua.
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+         https://creativecommons.org/licenses/by/4.0/
+Audio terms: https://opendua.org/licence/audio
+Downloads:   https://opendua.org/downloads
+
+The files below are the original OpenDua MP3s, unmodified (file names kept).
+Played in the original Arabic only; no translated audio.
+
+OD-233    Talbiyah — pilgrim's announcement for Hajj/Umrah        (Mina, Arafat, Muzdalifah arrival; Mina talbiyah zone)
+OD-235    Between the Yemeni Corner and the Black Stone           (tawaf, each lap)
+OD-236-1  Safa & Marwah, part 1                                   (first arrival at Safa)
+OD-236-2  Safa & Marwah, part 2 (takbir)                          (on each hill)
+OD-236-3  Safa & Marwah, part 3 (dhikr)                           (on each hill)
+OD-237    Day of Arafat                                           (wuquf)
+OD-020    Entering the mosque                                     (entering from outside — Haram/Masa'a/Nabawi)
+OD-021    Leaving the mosque                                      (going outside)
+OD-215    Traveller at dawn                                       (Muzdalifah)
+OD-250    Seeking forgiveness                                     (Arafat)
+OD-254, OD-257, OD-261   general dhikr                            (tawaf open section, sa'i walking)
+OD-255    Declaration of oneness                                  (Muzdalifah)
+OD-260    La hawla wa la quwwata illa billah                      (sa'i walking)
+OD-262-2, OD-263   forgiveness, mercy, wellbeing, provision       (Arafat)
+OD-264-1  Al-hamdu lillah                                         (tawaf 7 laps / sa'i 7 done)
+OD-265    (included for later use)
