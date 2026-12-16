@@ -34,3 +34,34 @@ alter table public.purchases enable row level security;
 drop policy if exists "purchases: read own" on public.purchases;
 create policy "purchases: read own" on public.purchases for select using (auth.uid() = user_id);
 -- insert/update 정책 없음 → 브라우저(anon/로그인 사용자)는 결제 내역을 만들 수 없음
+
+-- ===== 테이블 접근 권한 (Supabase 새 프로젝트는 새 테이블에 권한이 자동으로 안 붙음) =====
+-- 없으면 게임에서 "permission denied for table profiles / purchases" 오류
+-- 남의 데이터는 위 RLS 정책(본인 것만)으로 계속 막힘
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update on public.profiles  to authenticated;
+grant select                 on public.purchases to authenticated;
+grant all                    on public.profiles  to service_role;
+grant all                    on public.purchases to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+
+-- ===== 닉네임 잠금 (2~12자 · 중복 불가 · 한 번 정하면 변경 불가) — supabase/nick-lock.sql 과 같은 내용 =====
+alter table public.profiles add column if not exists nick text;
+
+-- 길이 2~12자
+alter table public.profiles drop constraint if exists profiles_nick_len;
+alter table public.profiles add constraint profiles_nick_len check (nick is null or char_length(nick) between 2 and 12);
+
+-- 대소문자 무시 중복 금지 (이미 겹치는 닉네임이 있으면 이 줄에서 오류 → 겹치는 줄 하나를 정리 후 다시 실행)
+create unique index if not exists profiles_nick_unique on public.profiles (lower(nick)) where nick is not null;
+
+-- 한 번 정한 닉네임은 바꾸거나 지울 수 없음
+create or replace function public.lock_nick() returns trigger language plpgsql as $$
+begin
+  if old.nick is not null and new.nick is distinct from old.nick then
+    raise exception 'nick_locked' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+drop trigger if exists profiles_lock_nick on public.profiles;
+create trigger profiles_lock_nick before update on public.profiles for each row execute function public.lock_nick();
